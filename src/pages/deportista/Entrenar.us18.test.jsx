@@ -94,6 +94,10 @@ describe('US-18: aviso en la pantalla protegida del deportista', () => {
     expect(titulo.closest('[role="status"]')).toHaveTextContent(
       'Sentadilla con barra: 62.5 kg × 8',
     );
+    // Se muestra en la tarjeta del ejercicio, no arriba de todo
+    expect(
+      within(titulo.closest('article')).getByRole('heading', { name: 'Sentadilla con barra' }),
+    ).toBeInTheDocument();
   });
 
   it('E3: igual peso y menos repeticiones no muestra un aviso si el backend devuelve false', async () => {

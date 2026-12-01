@@ -24,7 +24,6 @@ export default function Entrenar() {
   const rutina = plan.datos.rutinas.find((r) => r.id === Number(rutinaId));
   if (!rutina) return <Vacio>La rutina no pertenece a tu plan vigente.</Vacio>;
   if (!sesion || !rutina.dosificaciones.length) return <Vacio>La rutina no tiene ejercicios para registrar.</Vacio>;
-  const nombreDe = (ejercicioId) => rutina.dosificaciones.find((d) => d.ejercicioId === ejercicioId)?.ejercicioNombre;
 
   return (
     <section>
@@ -45,8 +44,6 @@ export default function Entrenar() {
         </div>
       )}
 
-      <AvisoRecordPersonal record={record} nombreEjercicio={record ? nombreDe(record.ejercicioId) : ''} onCerrar={cerrarRecord} />
-
       <div className="lista-ejercicios-sesion">
         {rutina.dosificaciones.map((d) => (
           <EjercicioSesion
@@ -56,6 +53,8 @@ export default function Entrenar() {
             onRegistrar={(valores) => registrar(d.ejercicioId, valores)}
             onCorregir={(serieId, valores) => corregir(serieId, d.ejercicioId, valores)}
             deshabilitado={enviando || actualizando || Boolean(errorActualizacion)}
+            record={record?.ejercicioId === d.ejercicioId ? record : null}
+            onCerrarRecord={cerrarRecord}
           />
         ))}
       </div>
@@ -63,7 +62,7 @@ export default function Entrenar() {
   );
 }
 
-function EjercicioSesion({ dosificacion: d, series, onRegistrar, onCorregir, deshabilitado }) {
+function EjercicioSesion({ dosificacion: d, series, onRegistrar, onCorregir, deshabilitado, record, onCerrarRecord }) {
   const historial = useCarga(() => ejerciciosService.ultimasSeries(d.ejercicioId), [d.ejercicioId]);
   const ultima = series[series.length - 1] ?? historial.datos?.series.at(-1);
   const [corrigiendo, setCorrigiendo] = useState(null);
@@ -107,6 +106,9 @@ function EjercicioSesion({ dosificacion: d, series, onRegistrar, onCorregir, des
           )}
         </ol>
       )}
+
+      {/* US-18: el aviso aparece en el ejercicio que batió el récord, donde está el deportista */}
+      <AvisoRecordPersonal record={record} nombreEjercicio={d.ejercicioNombre} onCerrar={onCerrarRecord} />
 
       <FormularioSerie ultimaSerie={ultima} repeticionesObjetivo={d.repsMax} rirObjetivo={d.rirObjetivo} onRegistrar={onRegistrar} deshabilitado={deshabilitado} />
     </article>

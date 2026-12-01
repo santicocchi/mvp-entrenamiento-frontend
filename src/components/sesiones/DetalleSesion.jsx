@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Cumplimiento from '../Cumplimiento';
 import { formatearFecha, formatearFechaLarga, haceCuanto } from '../../utils/fechas';
-import { enumerar, formatearPeso, mensajeCumplimiento, resumirSesion, textoRecords } from './resumenSesion';
+import { formatearPeso, mensajeCumplimiento, resumirSesion, textoRecords } from './resumenSesion';
 
 /**
  * US-20: lo que hizo el deportista en una sesión, ejercicio por ejercicio,
@@ -42,14 +42,7 @@ export default function DetalleSesion({ sesion, onVolver }) {
       <p className="detalle-sesion-mensaje">{mensajeCumplimiento(resumen)}</p>
 
       {resumen.records > 0 && (
-        <div className="aviso-record">
-          <div>
-            <strong>
-              ★ {resumen.records === 1 ? '1 récord personal' : `${textoRecords(resumen.records)}`}
-            </strong>
-            <span>En {enumerar(resumen.ejerciciosConRecord)}</span>
-          </div>
-        </div>
+        <p className="records-sesion">★ {textoRecords(resumen.records)}</p>
       )}
 
       <ul className="lista-ejercicios-sesion">

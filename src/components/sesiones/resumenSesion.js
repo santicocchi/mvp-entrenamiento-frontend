@@ -6,15 +6,12 @@
 /** @param {SesionHistorial} sesion */
 export function resumirSesion(sesion) {
   const series = sesion.ejercicios.reduce((total, e) => total + e.series.length, 0);
-  const ejerciciosConRecord = sesion.ejercicios
-    .filter((e) => e.series.some((s) => s.recordPersonal))
-    .map((e) => e.nombre);
   const records = sesion.ejercicios.reduce(
     (total, e) => total + e.series.filter((s) => s.recordPersonal).length,
     0,
   );
   const incompletos = sesion.ejercicios.filter((e) => e.cumplimiento < 100).length;
-  return { series, records, ejerciciosConRecord, incompletos, ejercicios: sesion.ejercicios.length };
+  return { series, records, incompletos, ejercicios: sesion.ejercicios.length };
 }
 
 export const textoSeries = (n) => `${n} ${n === 1 ? 'serie registrada' : 'series registradas'}`;
@@ -23,12 +20,6 @@ export const textoRecords = (n) => (n === 1 ? '1 récord personal' : `${n} réco
 
 // 0 kg es un ejercicio con el peso del cuerpo (RN5)
 export const formatearPeso = (peso) => (peso === 0 ? 'Peso corporal' : `${peso.toLocaleString('es-AR')} kg`);
-
-// "Sentadilla", "Sentadilla y Press de banca", "Sentadilla, Remo y Press de banca"
-export function enumerar(nombres) {
-  if (nombres.length <= 1) return nombres.join('');
-  return `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`;
-}
 
 // Qué le quedó por hacer, en una frase
 export function mensajeCumplimiento({ incompletos, ejercicios }) {

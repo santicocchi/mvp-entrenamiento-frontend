@@ -148,6 +148,7 @@ a { color: var(--primario); }
 .aviso-record { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: var(--record-fondo); border: 2px solid var(--record); border-radius: var(--radio); padding: 0.75rem 1rem; margin-top: 1rem; }
 .aviso-record div { display: grid; }
 .aviso-record strong { font-family: var(--titulos); font-size: 1.4rem; }
+.records-sesion { display: inline-block; background: var(--record-fondo); border: 1px solid var(--record); border-radius: 999px; padding: 0.3rem 0.85rem; margin: 0.75rem 0 0; font-weight: 600; font-size: 0.95rem; }
 
 /* Sesiones y progreso */
 .sesion { background: var(--superficie); border-radius: var(--radio); padding: 1rem 1.25rem; margin: 0.75rem 0; }
