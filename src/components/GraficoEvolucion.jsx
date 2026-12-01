@@ -1,7 +1,24 @@
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatearFechaCorta, formatearFechaLarga } from '../utils/fechas';
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { formatearFechaCorta } from '../utils/fechas';
 import { Vacio } from './Estado';
-import { ANIMACION, aFecha, aTiempo, dominioDeTiempo, prefiereMenosMovimiento } from './graficos/comunes';
+import {
+  ANIMACION,
+  aTiempo,
+  dominioDeTiempo,
+  etiquetaEje,
+  etiquetaTooltip,
+  marcasDeTiempo,
+  prefiereMenosMovimiento,
+} from './graficos/comunes';
 
 // Desde cuántos registros se deja de dibujar un punto en cada uno (con más, se pisan y forman una mancha)
 const MUCHOS_PUNTOS = 15;
@@ -20,7 +37,17 @@ function calcularResumen(puntos, clave) {
 function soloElUltimo(cantidad, color) {
   return function PuntoFinal({ cx, cy, index, key }) {
     if (index !== cantidad - 1) return <g key={key} />;
-    return <circle key={key} cx={cx} cy={cy} r={5} fill={color} strokeWidth={2} className="grafico-punto-final" />;
+    return (
+      <circle
+        key={key}
+        cx={cx}
+        cy={cy}
+        r={5}
+        fill={color}
+        strokeWidth={2}
+        className="grafico-punto-final"
+      />
+    );
   };
 }
 
@@ -28,12 +55,11 @@ function soloElUltimo(cantidad, color) {
 const formatearValor = (n) => n.toLocaleString('es-AR', { maximumFractionDigits: 2 });
 
 // Tooltip oscuro con borde lima: la fecha y el valor de cada serie
-function TooltipEvolucion({ active, payload, unidad }) {
+function TooltipEvolucion({ active, payload, label, labelFormatter, unidad }) {
   if (!active || !payload?.length) return null;
-  const { fecha } = payload[0].payload;
   return (
     <div className="grafico-tooltip">
-      <span className="grafico-tooltip-fecha">{formatearFechaLarga(fecha)}</span>
+      <span className="grafico-tooltip-fecha">{labelFormatter(label)}</span>
       {payload.map((p) => (
         <span key={p.dataKey}>
           <span className="grafico-tooltip-valor">{formatearValor(p.value)}</span> {unidad}
@@ -50,7 +76,13 @@ function TooltipEvolucion({ active, payload, unidad }) {
 // Con una sola serie el trazo toma el color de acento del tema (currentColor = --primario).
 // resumida (opcional, la usa Mediciones): muestra arriba el último valor y cuánto cambió desde el
 // primero, y con muchos registros dibuja solo la línea con el último punto marcado.
-export default function GraficoEvolucion({ datos = [], series = [], unidad = 'kg', alto = 280, resumida = false }) {
+export default function GraficoEvolucion({
+  datos = [],
+  series = [],
+  unidad = 'kg',
+  alto = 280,
+  resumida = false,
+}) {
   if (datos.length === 0) {
     return <Vacio>No hay datos para mostrar.</Vacio>;
   }
@@ -71,7 +103,10 @@ export default function GraficoEvolucion({ datos = [], series = [], unidad = 'kg
     <div className="grafico">
       {resumen && (
         <p className="grafico-resumen">
-          Último: <strong>{formatearValor(resumen.ultimo)} {unidad}</strong>
+          Último:{' '}
+          <strong>
+            {formatearValor(resumen.ultimo)} {unidad}
+          </strong>
           <span className="grafico-cambio">
             {resumen.cambio === 0
               ? 'sin cambios'
@@ -88,9 +123,9 @@ export default function GraficoEvolucion({ datos = [], series = [], unidad = 'kg
             type="number"
             scale="time"
             domain={dominio}
-            ticks={tiempos}
+            ticks={marcasDeTiempo(tiempos)}
             minTickGap={24}
-            tickFormatter={(t) => formatearFechaCorta(aFecha(t))}
+            tickFormatter={etiquetaEje}
             tick={{ fontSize: 12 }}
             tickLine={false}
             padding={{ left: 12, right: 12 }}
@@ -103,7 +138,11 @@ export default function GraficoEvolucion({ datos = [], series = [], unidad = 'kg
             axisLine={false}
             tickLine={false}
           />
-          <Tooltip content={<TooltipEvolucion unidad={unidad} />} cursor={{ strokeWidth: 1 }} />
+          <Tooltip
+            labelFormatter={etiquetaTooltip}
+            content={<TooltipEvolucion unidad={unidad} />}
+            cursor={{ strokeWidth: 1 }}
+          />
           {series.length > 1 && <Legend />}
           {series.map((s) => (
             <Line
@@ -118,7 +157,12 @@ export default function GraficoEvolucion({ datos = [], series = [], unidad = 'kg
                   ? soloElUltimo(puntos.length, colorDe(s))
                   : { r: 3.5, stroke: colorDe(s), strokeWidth: 2, className: 'grafico-punto' }
               }
-              activeDot={{ r: 6, fill: colorDe(s), strokeWidth: 2, className: 'grafico-punto-activo' }}
+              activeDot={{
+                r: 6,
+                fill: colorDe(s),
+                strokeWidth: 2,
+                className: 'grafico-punto-activo',
+              }}
               isAnimationActive={animar}
               animationDuration={ANIMACION.duracion}
               animationEasing={ANIMACION.curva}

@@ -8,11 +8,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { formatearFechaCorta, formatearFechaLarga, hoy, sumarDias } from '../../utils/fechas';
+import { formatearFechaCorta, hoy, sumarDias } from '../../utils/fechas';
 import { Vacio } from '../Estado';
 import {
   ANIMACION,
-  aFecha,
+  etiquetaEje,
+  etiquetaTooltip,
+  marcasDeTiempo,
   aTiempo,
   dominioDeTiempo,
   idSvg,
@@ -36,12 +38,12 @@ const PERIODOS = [
 
 const numero = (n) => n.toLocaleString('es-AR', { maximumFractionDigits: 1 });
 
-function TooltipProgreso({ active, payload, metrica }) {
+function TooltipProgreso({ active, payload, label, labelFormatter, metrica }) {
   if (!active || !payload?.length) return null;
-  const { fecha, valor, mejorSerie } = payload[0].payload;
+  const { valor, mejorSerie } = payload[0].payload;
   return (
     <div className="grafico-tooltip">
-      <span className="grafico-tooltip-fecha">{formatearFechaLarga(fecha)}</span>
+      <span className="grafico-tooltip-fecha">{labelFormatter(label)}</span>
       <span>
         <span className="grafico-tooltip-valor">{numero(valor)}</span> kg{' '}
         <span className="grafico-tooltip-fecha">{metrica.nombre.toLowerCase()}</span>
@@ -134,9 +136,9 @@ export default function GraficoProgreso({ porFecha }) {
                   type="number"
                   scale="time"
                   domain={dominioDeTiempo(tiempos)}
-                  ticks={tiempos}
+                  ticks={marcasDeTiempo(tiempos)}
                   minTickGap={24}
-                  tickFormatter={(t) => formatearFechaCorta(aFecha(t))}
+                  tickFormatter={etiquetaEje}
                   tick={{ fontSize: 12 }}
                   tickLine={false}
                   padding={{ left: 12, right: 12 }}
@@ -151,6 +153,7 @@ export default function GraficoProgreso({ porFecha }) {
                   tickLine={false}
                 />
                 <Tooltip
+                  labelFormatter={etiquetaTooltip}
                   content={<TooltipProgreso metrica={metrica} />}
                   cursor={{ strokeWidth: 1 }}
                 />
