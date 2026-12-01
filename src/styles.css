@@ -371,6 +371,15 @@ h2 { font-size: 1.6rem; }
 .numero-grande small, .resumen-semana-numero small { font-family: var(--texto); font-size: 1rem; font-weight: 600; color: var(--suave); margin-left: 0.15rem; }
 .resumen-semana-numero { font-size: 3.2rem; font-weight: 800; }
 
+/* Catálogo: el subgrupo sigue sin fondo y con borde, pero con el color claro de su grupo
+   (el oscuro, pensado para fondo blanco, no se leía sobre el carbón) */
+.etiqueta-sub.etiqueta-pierna { color: #b9d4fa; }
+.etiqueta-sub.etiqueta-pecho { color: #f8bdb6; }
+.etiqueta-sub.etiqueta-espalda { color: #b5e3c6; }
+.etiqueta-sub.etiqueta-hombro { color: #fbcf96; }
+.etiqueta-sub.etiqueta-brazo { color: #d5c2f2; }
+.etiqueta-sub.etiqueta-core { color: #a8e0dc; }
+
 /* Cumplimiento: misma escala que el calendario de constancia */
 .cumplimiento-barra { background: var(--nivel-0); }
 .cumplimiento-barra[data-nivel='completo'] span { background: var(--nivel-3); }
