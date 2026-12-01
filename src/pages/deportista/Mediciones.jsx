@@ -63,6 +63,7 @@ export default function Mediciones() {
         <GraficoEvolucion
           datos={mediciones}
           series={[{ clave: 'pesoCorporal', nombre: 'Peso corporal', color: '#12607a' }]}
+          resumida
         />
       )}
     </section>

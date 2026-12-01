@@ -284,3 +284,8 @@ ul.lista-ejercicios-sesion { list-style: none; padding: 0; }
   .sesion-item { grid-template-columns: auto 1fr; }
   .sesion-lado { grid-column: 1 / -1; grid-auto-flow: column; justify-content: space-between; align-items: center; justify-items: start; }
 }
+
+/* Mediciones: resumen arriba del gráfico (último peso y cuánto cambió desde el primer registro) */
+.grafico-resumen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; margin: 0 0 0.5rem; padding-left: 0.5rem; color: var(--suave); }
+.grafico-resumen strong { font-family: var(--titulos); font-size: 1.5rem; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.grafico-cambio { font-weight: 600; color: var(--tinta); font-variant-numeric: tabular-nums; }
