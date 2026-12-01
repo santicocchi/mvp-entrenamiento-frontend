@@ -76,6 +76,7 @@ export default function DeportistaDetalle() {
         <GraficoEvolucion
           datos={mediciones.datos}
           series={[{ clave: 'pesoCorporal', nombre: 'Peso corporal', color: '#12607a' }]}
+          resumida
         />
       )}
     </section>
