@@ -322,7 +322,7 @@ h1, h2 { font-weight: 800; letter-spacing: 0.01em; }
 h1 { font-size: 2.6rem; }
 h2 { font-size: 1.6rem; }
 
-/* Barra superior con la franja moleteada (ver "Moleteado" más abajo) */
+/* Barra superior (el borde inferior está más abajo, antes de "Gráficos") */
 .barra { position: relative; background: var(--superficie); color: var(--tinta); }
 .marca { font-size: 1.6rem; font-weight: 900; letter-spacing: 0.02em; }
 .menu-item, .usuario .boton-texto { color: var(--suave); }
@@ -377,21 +377,11 @@ h2 { font-size: 1.6rem; }
 .cumplimiento-barra[data-nivel='medio'] span { background: var(--nivel-2); }
 .cumplimiento-barra[data-nivel='bajo'] span { background: var(--nivel-1); }
 
-/* --------------------------------------------------------------------------
-   Moleteado: el rayado en rombos del agarre de una barra olímpica.
-   Es la firma visual de la app: la franja bajo la barra superior (con los
-   tramos lisos de una barra real) y el borde de la tarjeta de récord.
-   -------------------------------------------------------------------------- */
-.barra::after, .tarjeta-record::before {
-  content: ''; position: absolute; left: 0; right: 0; height: 5px; pointer-events: none;
-  background-image:
-    repeating-linear-gradient(45deg, currentColor 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 4px);
-}
+/* Borde inferior de la barra superior: 1px en todo el ancho y un acento lima fino y continuo encima */
+.barra { border-bottom: 1px solid var(--borde); }
 .barra::after {
-  bottom: 0; color: rgb(198 244 50 / 45%);
-  -webkit-mask-image: linear-gradient(90deg, #000 0 38%, transparent 38% 41%, #000 41% 59%, transparent 59% 62%, #000 62%);
-  mask-image: linear-gradient(90deg, #000 0 38%, transparent 38% 41%, #000 41% 59%, transparent 59% 62%, #000 62%);
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--lima), transparent);
 }
 
 /* --------------------------------------------------------------------------
@@ -435,8 +425,7 @@ h2 { font-size: 1.6rem; }
 }
 .tarjeta-numero-titulo { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-weight: 600; color: var(--suave); }
 .tarjeta-numero-pie { font-size: 0.9rem; color: var(--suave); }
-.tarjeta-record { border-color: rgb(255 90 54 / 45%); background: var(--record-fondo); padding-top: 1.35rem; }
-.tarjeta-record::before { top: 0; height: 6px; color: rgb(255 90 54 / 80%); }
+.tarjeta-record { border-color: rgb(255 90 54 / 45%); background: var(--record-fondo); }
 .tarjeta-record .numero-grande { color: var(--record); }
 
 /* --------------------------------------------------------------------------
