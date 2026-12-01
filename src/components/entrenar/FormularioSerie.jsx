@@ -2,6 +2,25 @@ import { useId } from 'react';
 import { MensajeError, MensajeOk } from '../Estado';
 import { useFormularioSerie } from '../../hooks/useFormularioSerie';
 
+// Al tocar un campo precargado se selecciona todo su valor, así lo que se escribe
+// reemplaza el de la última vez en lugar de sumarse a él.
+// Safari (iOS) deshace la selección en el mouseup del mismo toque: se cancela ese primero.
+const reemplazarAlEscribir = {
+  onFocus: (evento) => {
+    evento.target.select();
+    evento.target.dataset.recienEnfocado = 'si';
+  },
+  onMouseUp: (evento) => {
+    if (evento.target.dataset.recienEnfocado) {
+      evento.preventDefault();
+      delete evento.target.dataset.recienEnfocado;
+    }
+  },
+  onBlur: (evento) => {
+    delete evento.target.dataset.recienEnfocado;
+  },
+};
+
 // US-15: recibe datos y acciones; no conoce endpoints, tokens ni services.
 export default function FormularioSerie({
   ultimaSerie,
@@ -39,6 +58,7 @@ export default function FormularioSerie({
               required
               aria-describedby={`${id}-ayuda`}
               value={valores.peso}
+              {...reemplazarAlEscribir}
               onChange={(evento) => cambiar('peso', evento.target.value)}
               disabled={enviando || deshabilitado}
             />
@@ -54,6 +74,7 @@ export default function FormularioSerie({
               inputMode="numeric"
               required
               value={valores.repeticiones}
+              {...reemplazarAlEscribir}
               onChange={(evento) => cambiar('repeticiones', evento.target.value)}
               disabled={enviando || deshabilitado}
             />
@@ -69,6 +90,7 @@ export default function FormularioSerie({
               inputMode="numeric"
               required
               value={valores.rir}
+              {...reemplazarAlEscribir}
               onChange={(evento) => cambiar('rir', evento.target.value)}
               disabled={enviando || deshabilitado}
             />

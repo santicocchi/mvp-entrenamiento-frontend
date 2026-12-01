@@ -25,6 +25,25 @@ describe('FormularioSerie (US-15)', () => {
     expect(screen.getByLabelText('Reps')).toHaveValue(8);
     expect(screen.getByLabelText('RIR')).toHaveValue(1);
   });
+  it('al tocar un campo precargado, lo que se escribe reemplaza el valor de la última vez', async () => {
+    const usuario = userEvent.setup();
+    const onRegistrar = vi.fn(async () => null);
+    render(
+      <FormularioSerie
+        {...props}
+        onRegistrar={onRegistrar}
+        ultimaSerie={{ peso: 62.5, repeticiones: 8, rir: 1 }}
+      />,
+    );
+    await usuario.click(screen.getByLabelText('Peso (kg)'));
+    await usuario.keyboard('70');
+    await usuario.click(screen.getByLabelText('Reps'));
+    await usuario.keyboard('6');
+    expect(screen.getByLabelText('Peso (kg)')).toHaveValue('70');
+    expect(screen.getByLabelText('Reps')).toHaveValue(6);
+    await usuario.click(screen.getByRole('button', { name: 'Registrar serie' }));
+    expect(onRegistrar).toHaveBeenCalledWith({ peso: '70', repeticiones: '6', rir: 1 });
+  });
   it('guarda en un toque y confirma sin pedir confirmaciones extra', async () => {
     const onRegistrar = vi.fn(async () => null);
     render(
