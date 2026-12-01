@@ -8,13 +8,14 @@ function nivelCumplimiento(valor) {
   return 'bajo';
 }
 
-// grande: barra más grande y con color por nivel (vista de sesiones del deportista)
+// grande: barra más grande (vista de sesiones del deportista). El color por nivel va en las dos,
+// con la misma escala que el calendario de constancia.
 export default function Cumplimiento({ valor, grande = false }) {
   return (
     <span className="cumplimiento">
       <span
         className={grande ? 'cumplimiento-barra cumplimiento-barra-grande' : 'cumplimiento-barra'}
-        data-nivel={grande ? nivelCumplimiento(valor) : undefined}
+        data-nivel={nivelCumplimiento(valor)}
       >
         <span style={{ width: `${valor}%` }} />
       </span>

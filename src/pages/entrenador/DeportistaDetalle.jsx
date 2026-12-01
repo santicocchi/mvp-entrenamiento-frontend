@@ -7,6 +7,7 @@ import { useCarga } from '../../hooks/useCarga';
 import { Cargando, MensajeError, Vacio } from '../../components/Estado';
 import GraficoEvolucion from '../../components/GraficoEvolucion';
 import Cumplimiento from '../../components/Cumplimiento';
+import CalendarioConstancia from '../../components/sesiones/CalendarioConstancia';
 import { formatearFecha, hoy, sumarDias } from '../../utils/fechas';
 
 // US-12: asistencia (fecha, rutina, cumplimiento; sin series, RN17) + evolución del peso corporal
@@ -47,6 +48,9 @@ export default function DeportistaDetalle() {
       {asistencia.cargando && <Cargando />}
       <MensajeError>{asistencia.error?.message}</MensajeError>
       {asistencia.datos?.length === 0 && <Vacio>No entrenó en ese rango de fechas.</Vacio>}
+      {asistencia.datos?.length > 0 && (
+        <CalendarioConstancia sesiones={asistencia.datos} desde={rango.desde} hasta={rango.hasta} />
+      )}
       {asistencia.datos?.length > 0 && (
         <div className="tabla-contenedor">
           <table className="tabla">

@@ -5,6 +5,7 @@ import { useCarga } from '../../hooks/useCarga';
 import { Cargando, MensajeError, Vacio } from '../../components/Estado';
 import TarjetaSesion from '../../components/sesiones/TarjetaSesion';
 import DetalleSesion from '../../components/sesiones/DetalleSesion';
+import CalendarioConstancia from '../../components/sesiones/CalendarioConstancia';
 import { formatearFecha, hoy, sumarDias } from '../../utils/fechas';
 
 // "entre el 01/10/2026 y el 31/10/2026", "desde el 01/10/2026"…
@@ -64,6 +65,7 @@ export default function Sesiones() {
 
       {rangoValido && sesiones?.length > 0 && (
         <>
+          <CalendarioConstancia sesiones={sesiones} desde={rango.desde} hasta={rango.hasta} />
           <p className="contador-resultados">
             {sesiones.length} {sesiones.length === 1 ? 'sesión' : 'sesiones'} {textoRango(rango)}, de la más reciente
             a la más antigua
