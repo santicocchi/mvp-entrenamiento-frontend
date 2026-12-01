@@ -3,7 +3,7 @@ import { progresoService } from '../../services/progreso.service';
 import { useCarga } from '../../hooks/useCarga';
 import { Cargando, MensajeError, Vacio } from '../../components/Estado';
 import { formatearFecha } from '../../utils/fechas';
-import GraficoEvolucion from '../../components/GraficoEvolucion';
+import GraficoProgreso from '../../components/progreso/GraficoProgreso';
 import ResumenProgreso from '../../components/progreso/ResumenProgreso';
 
 // US-19: ver el progreso de cada ejercicio, con un resumen de todos los ejercicios arriba.
@@ -60,36 +60,40 @@ function DetalleProgreso({ ejercicioId }) {
 
   return (
     <>
-      <div className="resumen-progreso">
+      <GraficoProgreso porFecha={datos.porFecha} />
+
+      <div className="tarjetas-numero">
         {datos.record && (
-          <div className="dato" aria-label="Récord personal">
-            <span className="texto-suave">Récord personal</span>
-            <span className="numero-grande">{datos.record.peso} kg × {datos.record.repeticiones}</span>
-            <span className="texto-suave">{formatearFecha(datos.record.fecha)}</span>
+          <div className="tarjeta-numero tarjeta-record" aria-label="Récord personal">
+            <span className="tarjeta-numero-titulo">
+              Récord personal <span className="insignia-pr" aria-hidden="true">PR</span>
+            </span>
+            <span className="numero-grande">
+              {datos.record.peso}<small> kg</small> × {datos.record.repeticiones}
+            </span>
+            <span className="tarjeta-numero-pie">Peso que levantaste el {formatearFecha(datos.record.fecha)}</span>
           </div>
         )}
-        <div className="dato" aria-label="1RM estimado">
-          <span className="texto-suave">1RM estimado (última sesión)</span>
-          <span className="numero-grande">{ultimo.rmEstimado} kg</span>
-          <span className="texto-suave">Es una estimación, no un peso que hayas levantado</span>
+        <div className="tarjeta-numero" aria-label="1RM estimado">
+          <span className="tarjeta-numero-titulo">1RM estimado</span>
+          <span className="numero-grande">
+            {ultimo.rmEstimado}<small> kg</small>
+          </span>
+          <span className="tarjeta-numero-pie">Estimado con Epley, en la última sesión. No es un peso levantado.</span>
+        </div>
+        <div className="tarjeta-numero" aria-label="Volumen de la última sesión">
+          <span className="tarjeta-numero-titulo">Volumen</span>
+          <span className="numero-grande">
+            {ultimo.volumen}<small> kg</small>
+          </span>
+          <span className="tarjeta-numero-pie">En la última sesión</span>
         </div>
       </div>
 
-      <h2>Peso máximo por sesión</h2>
-      <GraficoEvolucion
-        datos={datos.porFecha}
-        series={[{ clave: 'pesoMaximo', nombre: 'Peso máximo', color: '#12607a' }]}
-      />
-
-      <h2>1RM estimado por sesión</h2>
       <p className="texto-suave">
         El 1RM estimado es el peso que podrías levantar una sola vez, calculado con la fórmula de Epley:
         peso × (1 + repeticiones / 30). Es una estimación, no tu récord.
       </p>
-      <GraficoEvolucion
-        datos={datos.porFecha}
-        series={[{ clave: 'rmEstimado', nombre: '1RM estimado', color: '#e0a21b' }]}
-      />
 
       <h2>Detalle por sesión</h2>
       <div className="tabla-contenedor">

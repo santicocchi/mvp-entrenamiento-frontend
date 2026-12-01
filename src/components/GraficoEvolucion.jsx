@@ -1,20 +1,7 @@
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatearFechaCorta, formatearFecha } from '../utils/fechas';
+import { formatearFechaCorta, formatearFechaLarga } from '../utils/fechas';
 import { Vacio } from './Estado';
-
-const UN_DIA = 24 * 60 * 60 * 1000;
-
-// '2026-10-21' → timestamp en hora local (new Date('2026-10-21') la toma en UTC y corre el día)
-function aTiempo(fecha) {
-  const [a, m, d] = fecha.split('-').map(Number);
-  return new Date(a, m - 1, d).getTime();
-}
-
-// timestamp → '2026-10-21', para reutilizar los formateadores de utils/fechas
-function aFecha(tiempo) {
-  const d = new Date(tiempo);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+import { ANIMACION, aFecha, aTiempo, dominioDeTiempo, prefiereMenosMovimiento } from './graficos/comunes';
 
 // Desde cuántos registros se deja de dibujar un punto en cada uno (con más, se pisan y forman una mancha)
 const MUCHOS_PUNTOS = 15;
@@ -29,20 +16,38 @@ function calcularResumen(puntos, clave) {
   return { ultimo: ultimo[clave], cambio, desde: primero.fecha };
 }
 
-// Dibuja solo el punto del último valor, resaltado con un aro blanco
+// Dibuja solo el punto del último valor, con un aro del color de la tarjeta para despegarlo de la línea
 function soloElUltimo(cantidad, color) {
   return function PuntoFinal({ cx, cy, index, key }) {
     if (index !== cantidad - 1) return <g key={key} />;
-    return <circle key={key} cx={cx} cy={cy} r={5} fill={color} stroke="#ffffff" strokeWidth={2} />;
+    return <circle key={key} cx={cx} cy={cy} r={5} fill={color} strokeWidth={2} className="grafico-punto-final" />;
   };
 }
 
 // '62.5' → '62,5'
 const formatearValor = (n) => n.toLocaleString('es-AR', { maximumFractionDigits: 2 });
 
+// Tooltip oscuro con borde lima: la fecha y el valor de cada serie
+function TooltipEvolucion({ active, payload, unidad }) {
+  if (!active || !payload?.length) return null;
+  const { fecha } = payload[0].payload;
+  return (
+    <div className="grafico-tooltip">
+      <span className="grafico-tooltip-fecha">{formatearFechaLarga(fecha)}</span>
+      {payload.map((p) => (
+        <span key={p.dataKey}>
+          <span className="grafico-tooltip-valor">{formatearValor(p.value)}</span> {unidad}
+          {payload.length > 1 && <span className="grafico-tooltip-fecha"> {p.name}</span>}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 // Gráfico de líneas genérico para evoluciones por fecha.
 // El eje X es de tiempo real: la distancia entre puntos es proporcional a los días que pasaron.
 // series: [{ clave: 'pesoMaximo', nombre: 'Peso máximo', color: '#12607a' }]
+// Con una sola serie el trazo toma el color de acento del tema (currentColor = --primario).
 // resumida (opcional, la usa Mediciones): muestra arriba el último valor y cuánto cambió desde el
 // primero, y con muchos registros dibuja solo la línea con el último punto marcado.
 export default function GraficoEvolucion({ datos = [], series = [], unidad = 'kg', alto = 280, resumida = false }) {
@@ -55,13 +60,12 @@ export default function GraficoEvolucion({ datos = [], series = [], unidad = 'kg
     .sort((a, b) => a.tiempo - b.tiempo);
 
   const tiempos = puntos.map((p) => p.tiempo);
-  const min = tiempos[0];
-  const max = tiempos[tiempos.length - 1];
-  // Con un solo punto, min === max: se abre un día de cada lado para que no quede pegado al borde
-  const dominio = min === max ? [min - UN_DIA, max + UN_DIA] : [min, max];
+  const dominio = dominioDeTiempo(tiempos);
 
   const resumen = resumida && series.length === 1 ? calcularResumen(puntos, series[0].clave) : null;
   const soloLinea = resumida && puntos.length > MUCHOS_PUNTOS;
+  const animar = !prefiereMenosMovimiento();
+  const colorDe = (s) => (series.length === 1 ? 'currentColor' : s.color);
 
   return (
     <div className="grafico">
@@ -78,7 +82,7 @@ export default function GraficoEvolucion({ datos = [], series = [], unidad = 'kg
       )}
       <ResponsiveContainer width="100%" height={alto}>
         <LineChart data={puntos} margin={{ top: 10, right: 16, bottom: 0, left: -8 }}>
-          <CartesianGrid stroke="#e3e8ec" vertical={false} />
+          <CartesianGrid vertical={false} />
           <XAxis
             dataKey="tiempo"
             type="number"
@@ -88,25 +92,36 @@ export default function GraficoEvolucion({ datos = [], series = [], unidad = 'kg
             minTickGap={24}
             tickFormatter={(t) => formatearFechaCorta(aFecha(t))}
             tick={{ fontSize: 12 }}
+            tickLine={false}
             padding={{ left: 12, right: 12 }}
           />
-          <YAxis tick={{ fontSize: 12 }} domain={['auto', 'auto']} unit={` ${unidad}`} width={70} />
-          <Tooltip
-            labelFormatter={(t) => formatearFecha(aFecha(t))}
-            formatter={(valor, nombre) => [`${valor} ${unidad}`, nombre]}
+          <YAxis
+            tick={{ fontSize: 12 }}
+            domain={['auto', 'auto']}
+            unit={` ${unidad}`}
+            width={70}
+            axisLine={false}
+            tickLine={false}
           />
+          <Tooltip content={<TooltipEvolucion unidad={unidad} />} cursor={{ strokeWidth: 1 }} />
           {series.length > 1 && <Legend />}
           {series.map((s) => (
             <Line
               key={s.clave}
-              type="linear"
+              type="monotone"
               dataKey={s.clave}
               name={s.nombre}
-              stroke={s.color}
+              stroke={colorDe(s)}
               strokeWidth={2.5}
-              dot={soloLinea ? soloElUltimo(puntos.length, s.color) : { r: 4 }}
-              activeDot={{ r: 6 }}
-              isAnimationActive={!resumida}
+              dot={
+                soloLinea
+                  ? soloElUltimo(puntos.length, colorDe(s))
+                  : { r: 3.5, stroke: colorDe(s), strokeWidth: 2, className: 'grafico-punto' }
+              }
+              activeDot={{ r: 6, fill: colorDe(s), strokeWidth: 2, className: 'grafico-punto-activo' }}
+              isAnimationActive={animar}
+              animationDuration={ANIMACION.duracion}
+              animationEasing={ANIMACION.curva}
               connectNulls
             />
           ))}
