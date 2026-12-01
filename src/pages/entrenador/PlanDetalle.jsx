@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { planesService } from '../../services/planes.service';
 import { deportistasService } from '../../services/deportistas.service';
 import { useCarga } from '../../hooks/useCarga';
@@ -10,16 +10,27 @@ import { hoy } from '../../utils/fechas';
 export default function PlanDetalle() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { datos: plan, cargando, error } = useCarga(() => planesService.obtener(id), [id]);
   const [errorAccion, setErrorAccion] = useState(null);
+  const [duplicando, setDuplicando] = useState(false);
+  // El estado tarda un render en actualizarse; el ref corta en el acto un segundo clic rápido
+  const duplicacionEnCurso = useRef(false);
 
+  // US-10: el back crea la copia (sin deportistas) y se abre su detalle para poder modificarla
   const duplicar = async () => {
+    if (duplicacionEnCurso.current) return; // un solo clic = una sola copia
+    duplicacionEnCurso.current = true;
     setErrorAccion(null);
+    setDuplicando(true);
     try {
       const nuevo = await planesService.duplicar(id);
-      navigate(`/entrenador/planes/${nuevo.id}`);
+      navigate(`/entrenador/planes/${nuevo.id}`, { state: { duplicadoDe: plan.nombre } });
     } catch (e) {
-      setErrorAccion(e.message);
+      setErrorAccion(e.message); // el mensaje del back, tal cual (Paso 12)
+    } finally {
+      duplicacionEnCurso.current = false;
+      setDuplicando(false);
     }
   };
 
@@ -34,10 +45,17 @@ export default function PlanDetalle() {
         <div className="grupo-botones">
           {/* Si el plan ya empezó, el back responde 422 "El plan ya empezó; no se puede modificar." al guardar */}
           <Link className="boton-secundario" to={`/entrenador/planes/${id}/editar`}>Modificar</Link>
-          <button type="button" className="boton-secundario" onClick={duplicar}>Duplicar</button>
+          <button type="button" className="boton-secundario" onClick={duplicar} disabled={duplicando}>
+            {duplicando ? 'Duplicando…' : 'Duplicar'}
+          </button>
         </div>
       </div>
       <MensajeError>{errorAccion}</MensajeError>
+      {location.state?.duplicadoDe && (
+        <MensajeOk>
+          Copia de «{location.state.duplicadoDe}» creada, sin deportistas. Podés modificarla antes de asignarla.
+        </MensajeOk>
+      )}
       {plan.indicaciones && <p className="indicaciones">{plan.indicaciones}</p>}
 
       <div className="grilla-rutinas">
