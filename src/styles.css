@@ -677,6 +677,11 @@ button.calendario-dia { cursor: pointer; font-weight: 600; }
   .barra-guardar { bottom: 0; }
 
   .fila-formulario > .boton { flex: 0 0 auto; }
+  /* En PC los campos vuelven a su ancho de siempre (los "ancho" siguen creciendo) */
+  .fila-formulario > .campo:not(.campo-ancho) { flex: 0 1 auto; }
+  .barra-interior { flex-wrap: wrap; }
+  .ejercicio .encabezado { align-items: center; }
+  .form-correccion > .numero-serie { align-self: auto; }
 
   .form-serie { flex-direction: row; align-items: flex-end; flex-wrap: wrap; }
   .form-correccion { flex-direction: row; align-items: flex-end; flex-wrap: wrap; }
