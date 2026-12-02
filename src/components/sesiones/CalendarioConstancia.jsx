@@ -109,7 +109,7 @@ export default function CalendarioConstancia({ sesiones, desde, hasta }) {
             {sesionesElegidas.map((s, i) => (
               <span key={`${s.rutina}-${i}`} className="calendario-elegido-sesion">
                 <span className="calendario-elegido-rutina">{s.rutina || 'Rutina sin nombre'}</span>
-                <span className="numero-grande">
+                <span className="numero-grande" data-nivel={nivelDe(s.cumplimiento)}>
                   {s.cumplimiento}
                   <small> %</small>
                 </span>

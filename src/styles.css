@@ -18,6 +18,8 @@
   --nivel-1: #4a5a23;
   --nivel-2: #7f9c2a;
   --nivel-3: #c6f432;
+  /* Mismo tono que --nivel-1, más claro, para usarlo como texto (el de casillero no llega a AA) */
+  --nivel-1-texto: #6f8534;
 
   /* Nombres que usa el resto de la hoja (apuntan a la paleta de arriba) */
   --fondo: var(--carbon);
@@ -465,6 +467,11 @@ button.calendario-dia { cursor: pointer; font-weight: 600; }
 .calendario-elegido-sesion { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .calendario-elegido-rutina { font-family: var(--titulos); font-size: 1.15rem; font-weight: 800; }
 .calendario-elegido .numero-grande { font-size: 1.6rem; }
+/* El porcentaje del día elegido, del mismo color que su casillero */
+.calendario-elegido .numero-grande small { color: inherit; }
+.calendario-elegido .numero-grande[data-nivel='completo'] { color: var(--nivel-3); }
+.calendario-elegido .numero-grande[data-nivel='medio'] { color: var(--nivel-2); }
+.calendario-elegido .numero-grande[data-nivel='bajo'] { color: var(--nivel-1-texto); }
 .calendario-leyenda { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; list-style: none; margin: 0.75rem 0 0; padding: 0; font-size: 0.8rem; color: var(--suave); }
 .calendario-leyenda li { display: inline-flex; align-items: center; gap: 0.35rem; }
 .calendario-leyenda i { width: 0.8rem; height: 0.8rem; border-radius: 3px; background: var(--nivel-0); }
