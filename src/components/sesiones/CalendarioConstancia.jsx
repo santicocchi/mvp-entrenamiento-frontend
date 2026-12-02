@@ -101,11 +101,25 @@ export default function CalendarioConstancia({ sesiones, desde, hasta }) {
         })}
       </ol>
 
-      <p className="calendario-detalle texto-suave" aria-live="polite">
-        {sesionesElegidas
-          ? `${formatearFechaLarga(elegido)}: ${textoSesiones(sesionesElegidas)}`
-          : 'Tocá un día marcado para ver la rutina y el cumplimiento.'}
-      </p>
+      {/* El día elegido se destaca con el mismo estilo que la tarjeta de récord personal */}
+      <div className="calendario-detalle" aria-live="polite">
+        {sesionesElegidas ? (
+          <div className="tarjeta-numero tarjeta-record calendario-elegido">
+            <span className="tarjeta-numero-titulo">{formatearFechaLarga(elegido)}</span>
+            {sesionesElegidas.map((s, i) => (
+              <span key={`${s.rutina}-${i}`} className="calendario-elegido-sesion">
+                <span className="calendario-elegido-rutina">{s.rutina || 'Rutina sin nombre'}</span>
+                <span className="numero-grande">
+                  {s.cumplimiento}
+                  <small> %</small>
+                </span>
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="texto-suave">Tocá un día marcado para ver la rutina y el cumplimiento.</p>
+        )}
+      </div>
 
       <ul className="calendario-leyenda" aria-label="Referencias del calendario">
         <li>

@@ -459,6 +459,12 @@ button.calendario-dia { cursor: pointer; font-weight: 600; }
 .calendario-dia[aria-pressed='true'] { outline: 2px solid var(--tinta); outline-offset: 1px; }
 .calendario-dia-hoy { border-color: var(--suave); }
 .calendario-detalle { min-height: 1.5rem; margin: 0.75rem 0 0; font-size: 0.95rem; }
+.calendario-detalle > p { margin: 0; }
+.calendario-elegido { padding: 0.75rem 1rem; }
+.calendario-elegido .tarjeta-numero-titulo { color: var(--tinta); }
+.calendario-elegido-sesion { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.calendario-elegido-rutina { font-family: var(--titulos); font-size: 1.4rem; font-weight: 800; }
+.calendario-elegido .numero-grande { font-size: 2.2rem; }
 .calendario-leyenda { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; list-style: none; margin: 0.75rem 0 0; padding: 0; font-size: 0.8rem; color: var(--suave); }
 .calendario-leyenda li { display: inline-flex; align-items: center; gap: 0.35rem; }
 .calendario-leyenda i { width: 0.8rem; height: 0.8rem; border-radius: 3px; background: var(--nivel-0); }
