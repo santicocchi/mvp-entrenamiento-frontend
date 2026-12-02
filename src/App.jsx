@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import RutaProtegida from './components/RutaProtegida';
+import Inicio from './pages/auth/Inicio';
 import Login from './pages/auth/Login';
 import Registro from './pages/auth/Registro';
 import Deportistas from './pages/entrenador/Deportistas';
@@ -18,6 +19,7 @@ import Mediciones from './pages/deportista/Mediciones';
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Inicio />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
 
