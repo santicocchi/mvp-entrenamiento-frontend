@@ -12,6 +12,7 @@ import { formatearFechaCorta, hoy, sumarDias } from '../../utils/fechas';
 import { Vacio } from '../Estado';
 import {
   ANIMACION,
+  ejesSegun,
   etiquetaEje,
   etiquetaTooltip,
   marcasDeTiempo,
@@ -20,6 +21,7 @@ import {
   idSvg,
   prefiereMenosMovimiento,
   puedeMedir,
+  useEsPantallaAncha,
 } from '../graficos/comunes';
 
 // Las tres métricas que ya manda el back por fecha (GET /progreso → por_fecha). Acá no se calcula ninguna.
@@ -64,6 +66,8 @@ export default function GraficoProgreso({ porFecha }) {
   const [periodo, setPeriodo] = useState(PERIODOS[2]);
   const idDegradado = `degradado-${idSvg(useId())}`;
   const animar = !prefiereMenosMovimiento();
+  const ancha = useEsPantallaAncha();
+  const ejes = ejesSegun(ancha);
 
   const desde = periodo.dias ? sumarDias(hoy(), -periodo.dias) : null;
   const puntos = porFecha
@@ -123,7 +127,10 @@ export default function GraficoProgreso({ porFecha }) {
           </p>
           {puedeMedir() && (
             <ResponsiveContainer width="100%" height={260}>
-              <AreaChart data={puntos} margin={{ top: 10, right: 12, bottom: 0, left: -8 }}>
+              <AreaChart
+                data={puntos}
+                margin={{ top: 10, right: ancha ? 12 : 8, bottom: 0, left: -8 }}
+              >
                 <defs>
                   <linearGradient id={idDegradado} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="currentColor" stopOpacity={0.45} />
@@ -136,19 +143,19 @@ export default function GraficoProgreso({ porFecha }) {
                   type="number"
                   scale="time"
                   domain={dominioDeTiempo(tiempos)}
-                  ticks={marcasDeTiempo(tiempos)}
+                  ticks={marcasDeTiempo(tiempos, ejes.marcas)}
                   minTickGap={24}
                   tickFormatter={etiquetaEje}
-                  tick={{ fontSize: 12 }}
+                  tick={{ fontSize: ejes.letra }}
                   tickLine={false}
                   padding={{ left: 12, right: 12 }}
                 />
                 <YAxis
-                  tick={{ fontSize: 12 }}
+                  tick={{ fontSize: ejes.letra }}
                   domain={['auto', 'auto']}
                   tickFormatter={numero}
                   unit=" kg"
-                  width={72}
+                  width={ejes.anchoY + 2}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -156,6 +163,8 @@ export default function GraficoProgreso({ porFecha }) {
                   labelFormatter={etiquetaTooltip}
                   content={<TooltipProgreso metrica={metrica} />}
                   cursor={{ strokeWidth: 1 }}
+                  allowEscapeViewBox={{ x: false, y: false }}
+                  position={ancha ? undefined : { y: 0 }}
                 />
                 <Area
                   type="monotone"

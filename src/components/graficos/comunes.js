@@ -1,5 +1,33 @@
 // Ayudas de presentación compartidas por los gráficos (no calculan nada del negocio).
+import { useEffect, useState } from 'react';
 import { formatearFechaCorta, formatearFechaLarga, sumarDias } from '../../utils/fechas';
+
+// Mismo corte que el breakpoint md de Tailwind (y que styles.css)
+const MD = '(min-width: 768px)';
+
+// true desde tablet en adelante. Sin matchMedia (jsdom) se asume pantalla ancha.
+export function useEsPantallaAncha() {
+  const [ancha, setAncha] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(MD).matches
+      : true,
+  );
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    const consulta = window.matchMedia(MD);
+    const cambiar = () => setAncha(consulta.matches);
+    consulta.addEventListener?.('change', cambiar);
+    return () => consulta.removeEventListener?.('change', cambiar);
+  }, []);
+  return ancha;
+}
+
+// Tamaño del eje según el ancho: en el celular, menos fechas y un eje Y más angosto
+export const ejesSegun = (ancha) => ({
+  marcas: ancha ? 5 : 3,
+  anchoY: ancha ? 70 : 54,
+  letra: ancha ? 12 : 11,
+});
 
 export const UN_DIA = 24 * 60 * 60 * 1000;
 

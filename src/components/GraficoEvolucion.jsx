@@ -18,10 +18,12 @@ import {
   aTiempo,
   dominioDeTiempo,
   etiquetaEje,
+  ejesSegun,
   etiquetaTooltip,
   idSvg,
   marcasDeTiempo,
   prefiereMenosMovimiento,
+  useEsPantallaAncha,
 } from './graficos/comunes';
 
 // Desde cuántos registros se deja de dibujar un punto en cada uno (con más, se pisan y forman una mancha)
@@ -90,6 +92,7 @@ export default function GraficoEvolucion({
   area = false,
 }) {
   const idDegradado = `degradado-${idSvg(useId())}`;
+  const ancha = useEsPantallaAncha();
   if (datos.length === 0) {
     return <Vacio>No hay datos para mostrar.</Vacio>;
   }
@@ -108,6 +111,7 @@ export default function GraficoEvolucion({
   const conArea = area && series.length === 1;
   const Grafico = conArea ? AreaChart : LineChart;
   const Marca = conArea ? Area : Line;
+  const ejes = ejesSegun(ancha);
 
   return (
     <div className="grafico">
@@ -126,7 +130,7 @@ export default function GraficoEvolucion({
         </p>
       )}
       <ResponsiveContainer width="100%" height={alto}>
-        <Grafico data={puntos} margin={{ top: 10, right: 16, bottom: 0, left: -8 }}>
+        <Grafico data={puntos} margin={{ top: 10, right: ancha ? 16 : 8, bottom: 0, left: -8 }}>
           {conArea && (
             <defs>
               <linearGradient id={idDegradado} x1="0" y1="0" x2="0" y2="1">
@@ -141,18 +145,18 @@ export default function GraficoEvolucion({
             type="number"
             scale="time"
             domain={dominio}
-            ticks={marcasDeTiempo(tiempos)}
+            ticks={marcasDeTiempo(tiempos, ejes.marcas)}
             minTickGap={24}
             tickFormatter={etiquetaEje}
-            tick={{ fontSize: 12 }}
+            tick={{ fontSize: ejes.letra }}
             tickLine={false}
             padding={{ left: 12, right: 12 }}
           />
           <YAxis
-            tick={{ fontSize: 12 }}
+            tick={{ fontSize: ejes.letra }}
             domain={['auto', 'auto']}
             unit={` ${unidad}`}
-            width={70}
+            width={ejes.anchoY}
             axisLine={false}
             tickLine={false}
           />
@@ -160,6 +164,8 @@ export default function GraficoEvolucion({
             labelFormatter={etiquetaTooltip}
             content={<TooltipEvolucion unidad={unidad} />}
             cursor={{ strokeWidth: 1 }}
+            allowEscapeViewBox={{ x: false, y: false }}
+            position={ancha ? undefined : { y: 0 }}
           />
           {series.length > 1 && <Legend />}
           {series.map((s) => (
