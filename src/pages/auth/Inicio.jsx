@@ -1,5 +1,15 @@
 import { Link } from 'react-router-dom';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { useAuth, rutaInicialPorRol } from '../../context/AuthContext';
+import {
+  ANIMACION,
+  aTiempo,
+  dominioDeTiempo,
+  etiquetaEje,
+  marcasDeTiempo,
+  prefiereMenosMovimiento,
+  puedeMedir,
+} from '../../components/graficos/comunes';
 
 // Página de entrada pública: qué hace la app y acceso al login.
 // La muestra de la derecha es ilustrativa (no viene del back).
@@ -30,6 +40,92 @@ const SEMANAS_MUESTRA = [
   0, 0,
 ];
 
+// Peso máximo de sentadilla por sesión, con días de separación distintos (el eje es de tiempo real)
+const PROGRESO_MUESTRA = [
+  ['2026-09-01', 55],
+  ['2026-09-04', 57.5],
+  ['2026-09-08', 57.5],
+  ['2026-09-15', 60],
+  ['2026-09-18', 60],
+  ['2026-09-29', 62.5],
+  ['2026-10-06', 62.5],
+  ['2026-10-13', 65],
+].map(([fecha, valor]) => ({ fecha, valor, tiempo: aTiempo(fecha) }));
+
+const TIEMPOS_MUESTRA = PROGRESO_MUESTRA.map((p) => p.tiempo);
+const PRIMERO = PROGRESO_MUESTRA[0];
+const ULTIMO = PROGRESO_MUESTRA[PROGRESO_MUESTRA.length - 1];
+const DIAS_ENTRENADOS = SEMANAS_MUESTRA.filter((c) => c > 0).length;
+
+// Un punto por sesión; el último, más grande y con aro, como en Progreso
+function PuntoMuestra({ cx, cy, index }) {
+  const ultimo = index === PROGRESO_MUESTRA.length - 1;
+  return (
+    <circle
+      cx={cx}
+      cy={cy}
+      r={ultimo ? 5 : 3}
+      fill={ultimo ? 'currentColor' : undefined}
+      stroke="currentColor"
+      strokeWidth={2}
+      className={ultimo ? 'grafico-punto-final' : 'grafico-punto'}
+    />
+  );
+}
+
+function GraficoMuestra() {
+  return (
+    <div className="grafico inicio-muestra-grafico">
+      <div className="inicio-muestra-fila">
+        <span className="inicio-muestra-rotulo">Peso máximo</span>
+        <span>
+          <strong className="inicio-muestra-numero">{ULTIMO.valor} kg</strong>
+          <span className="inicio-muestra-cambio">
+            +{ULTIMO.valor - PRIMERO.valor} kg desde el {etiquetaEje(PRIMERO.tiempo)}
+          </span>
+        </span>
+      </div>
+      {puedeMedir() && (
+        <ResponsiveContainer width="100%" height={130}>
+          <AreaChart data={PROGRESO_MUESTRA} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
+            <defs>
+              <linearGradient id="inicio-degradado" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="currentColor" stopOpacity={0.45} />
+                <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="tiempo"
+              type="number"
+              scale="time"
+              domain={dominioDeTiempo(TIEMPOS_MUESTRA)}
+              ticks={marcasDeTiempo(TIEMPOS_MUESTRA, 4)}
+              tickFormatter={etiquetaEje}
+              tick={{ fontSize: 11 }}
+              tickLine={false}
+              padding={{ left: 8, right: 8 }}
+            />
+            <YAxis hide domain={['dataMin - 4', 'dataMax + 2']} />
+            <Area
+              type="monotone"
+              dataKey="valor"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              fill="url(#inicio-degradado)"
+              dot={<PuntoMuestra />}
+              activeDot={false}
+              isAnimationActive={!prefiereMenosMovimiento()}
+              animationDuration={ANIMACION.duracion * 1.6}
+              animationEasing={ANIMACION.curva}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      )}
+    </div>
+  );
+}
+
 const nivelMuestra = (c) =>
   c === 0 ? undefined : c >= 100 ? 'completo' : c >= 50 ? 'medio' : 'bajo';
 
@@ -57,30 +153,18 @@ function Muestra() {
         ))}
       </ol>
 
-      <svg className="inicio-muestra-grafico" viewBox="0 0 300 90" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="inicio-degradado" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0 74 C 30 70, 50 66, 75 62 S 120 60, 150 48 S 200 40, 225 30 S 270 18, 300 10 L 300 90 L 0 90 Z"
-          fill="url(#inicio-degradado)"
-        />
-        <path
-          d="M0 74 C 30 70, 50 66, 75 62 S 120 60, 150 48 S 200 40, 225 30 S 270 18, 300 10"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
+      <GraficoMuestra />
 
-      <div className="inicio-muestra-calendario">
-        {SEMANAS_MUESTRA.map((c, i) => (
-          <span key={i} data-nivel={nivelMuestra(c)} />
-        ))}
+      <div className="inicio-muestra-constancia">
+        <div className="inicio-muestra-fila">
+          <span className="inicio-muestra-rotulo">Últimas 4 semanas</span>
+          <span className="inicio-muestra-cambio">{DIAS_ENTRENADOS} días entrenados</span>
+        </div>
+        <div className="inicio-muestra-calendario">
+          {SEMANAS_MUESTRA.map((c, i) => (
+            <span key={i} data-nivel={nivelMuestra(c)} />
+          ))}
+        </div>
       </div>
     </div>
   );

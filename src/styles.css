@@ -519,7 +519,12 @@ button.calendario-dia { cursor: pointer; font-weight: 600; }
 .inicio-muestra-record { background: var(--record-fondo); }
 .inicio-muestra-record .numero-serie { background: var(--record); color: var(--fondo); }
 .inicio-muestra-record .insignia-pr { margin-left: auto; }
-.inicio-muestra-grafico { width: 100%; height: 90px; display: block; border-bottom: 1px solid var(--borde); }
+.inicio-muestra .inicio-muestra-grafico { margin: 0; padding: 0.75rem 0 0; background: none; border: none; border-top: 1px solid var(--borde); border-radius: 0; }
+.inicio-muestra-fila { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.35rem; }
+.inicio-muestra-rotulo { font-weight: 600; color: var(--suave); }
+.inicio-muestra-numero { font-family: var(--titulos); font-size: 1.7rem; font-weight: 800; color: var(--tinta); margin-right: 0.4rem; font-variant-numeric: tabular-nums; }
+.inicio-muestra-cambio { font-size: 0.9rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.inicio-muestra-constancia { padding-top: 0.75rem; border-top: 1px solid var(--borde); }
 .inicio-muestra-calendario { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; }
 .inicio-muestra-calendario span { aspect-ratio: 1; border-radius: 3px; background: var(--nivel-0); }
 .inicio-muestra-calendario span[data-nivel='bajo'] { background: var(--nivel-1); }
