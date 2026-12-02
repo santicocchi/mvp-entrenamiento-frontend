@@ -12,9 +12,11 @@ export default function DetalleSesion({ sesion, onVolver }) {
   const titulo = useRef(null);
   const resumen = resumirSesion(sesion);
 
-  // Al entrar, el foco va al título para que el lector de pantalla anuncie la sesión
+  // Al entrar, la página arranca desde arriba (la lista pudo haber quedado con scroll)
+  // y el foco va al título para que el lector de pantalla anuncie la sesión
   useEffect(() => {
-    titulo.current?.focus();
+    if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+    titulo.current?.focus({ preventScroll: true });
   }, []);
 
   return (
@@ -41,9 +43,7 @@ export default function DetalleSesion({ sesion, onVolver }) {
 
       <p className="detalle-sesion-mensaje">{mensajeCumplimiento(resumen)}</p>
 
-      {resumen.records > 0 && (
-        <p className="records-sesion">★ {textoRecords(resumen.records)}</p>
-      )}
+      {resumen.records > 0 && <p className="records-sesion">★ {textoRecords(resumen.records)}</p>}
 
       <ul className="lista-ejercicios-sesion">
         {sesion.ejercicios.map((ejercicio) => (
@@ -61,7 +61,10 @@ export default function DetalleSesion({ sesion, onVolver }) {
             ) : (
               <ol className="series-hoy" aria-label={`Series de ${ejercicio.nombre}`}>
                 {ejercicio.series.map((serie) => (
-                  <li key={serie.numero} className={serie.recordPersonal ? 'serie-record' : undefined}>
+                  <li
+                    key={serie.numero}
+                    className={serie.recordPersonal ? 'serie-record' : undefined}
+                  >
                     <span className="numero-serie" aria-label={`Serie ${serie.numero}`}>
                       {serie.numero}
                     </span>
@@ -69,7 +72,9 @@ export default function DetalleSesion({ sesion, onVolver }) {
                       {formatearPeso(serie.peso)} × {serie.repeticiones}{' '}
                       <span className="texto-suave">· RIR {serie.rir}</span>
                     </span>
-                    {serie.recordPersonal && <span className="insignia-record">★ Récord personal</span>}
+                    {serie.recordPersonal && (
+                      <span className="insignia-record">★ Récord personal</span>
+                    )}
                   </li>
                 ))}
               </ol>

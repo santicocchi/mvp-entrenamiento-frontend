@@ -648,6 +648,16 @@ button.calendario-dia { cursor: pointer; font-weight: 600; }
 .segmentado { display: flex; }
 .segmentado button { flex: 1; }
 
+/* --- Cumplimiento de la sesión (detalle de sesión y Entrenar): en el celular va en una fila
+   propia, alineado a la izquierda: el número grande y el texto al lado --- */
+.cumplimiento-sesion { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.15rem 0.5rem; justify-items: start; }
+.cumplimiento-sesion .numero-grande { font-size: 2.4rem; }
+.detalle-sesion { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+.detalle-sesion .cumplimiento-sesion { padding-top: 0.75rem; border-top: 1px solid var(--borde); }
+/* Barra de cada ejercicio en el detalle: debajo del nombre, a todo el ancho */
+.lista-ejercicios-sesion .encabezado .cumplimiento { width: 100%; }
+.lista-ejercicios-sesion .encabezado .cumplimiento-barra-grande { flex: 1; width: auto; height: 12px; }
+
 /* --- Varios que en el celular desbordaban o quedaban apretados --- */
 .encabezado > * { min-width: 0; }
 .dato { min-width: 0; }
@@ -694,6 +704,13 @@ button.calendario-dia { cursor: pointer; font-weight: 600; }
   .segmentado { display: inline-flex; }
   .segmentado button { flex: 0 0 auto; }
   .resumen-progreso .dato { flex: 0 1 auto; min-width: 220px; }
+
+  .cumplimiento-sesion { display: grid; justify-items: end; gap: 0.1rem; }
+  .cumplimiento-sesion .numero-grande { font-size: 2.6rem; }
+  .detalle-sesion { flex-direction: row; align-items: flex-end; gap: 1rem; }
+  .detalle-sesion .cumplimiento-sesion { padding-top: 0; border-top: none; }
+  .lista-ejercicios-sesion .encabezado .cumplimiento { width: auto; }
+  .lista-ejercicios-sesion .encabezado .cumplimiento-barra-grande { flex: none; width: 180px; height: 16px; }
 }
 
 /* ---------------------------- lg: desktop (1024px) ---------------------------- */
