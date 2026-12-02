@@ -1,4 +1,7 @@
+import { useId } from 'react';
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
   Legend,
   Line,
@@ -16,6 +19,7 @@ import {
   dominioDeTiempo,
   etiquetaEje,
   etiquetaTooltip,
+  idSvg,
   marcasDeTiempo,
   prefiereMenosMovimiento,
 } from './graficos/comunes';
@@ -76,13 +80,16 @@ function TooltipEvolucion({ active, payload, label, labelFormatter, unidad }) {
 // Con una sola serie el trazo toma el color de acento del tema (currentColor = --primario).
 // resumida (opcional, la usa Mediciones): muestra arriba el último valor y cuánto cambió desde el
 // primero, y con muchos registros dibuja solo la línea con el último punto marcado.
+// area (opcional, con una sola serie): área con degradado, igual que el gráfico de Progreso del deportista.
 export default function GraficoEvolucion({
   datos = [],
   series = [],
   unidad = 'kg',
   alto = 280,
   resumida = false,
+  area = false,
 }) {
+  const idDegradado = `degradado-${idSvg(useId())}`;
   if (datos.length === 0) {
     return <Vacio>No hay datos para mostrar.</Vacio>;
   }
@@ -98,6 +105,9 @@ export default function GraficoEvolucion({
   const soloLinea = resumida && puntos.length > MUCHOS_PUNTOS;
   const animar = !prefiereMenosMovimiento();
   const colorDe = (s) => (series.length === 1 ? 'currentColor' : s.color);
+  const conArea = area && series.length === 1;
+  const Grafico = conArea ? AreaChart : LineChart;
+  const Marca = conArea ? Area : Line;
 
   return (
     <div className="grafico">
@@ -116,7 +126,15 @@ export default function GraficoEvolucion({
         </p>
       )}
       <ResponsiveContainer width="100%" height={alto}>
-        <LineChart data={puntos} margin={{ top: 10, right: 16, bottom: 0, left: -8 }}>
+        <Grafico data={puntos} margin={{ top: 10, right: 16, bottom: 0, left: -8 }}>
+          {conArea && (
+            <defs>
+              <linearGradient id={idDegradado} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="currentColor" stopOpacity={0.45} />
+                <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+          )}
           <CartesianGrid vertical={false} />
           <XAxis
             dataKey="tiempo"
@@ -145,13 +163,14 @@ export default function GraficoEvolucion({
           />
           {series.length > 1 && <Legend />}
           {series.map((s) => (
-            <Line
+            <Marca
               key={s.clave}
               type="monotone"
               dataKey={s.clave}
               name={s.nombre}
               stroke={colorDe(s)}
               strokeWidth={2.5}
+              {...(conArea ? { fill: `url(#${idDegradado})` } : {})}
               dot={
                 soloLinea
                   ? soloElUltimo(puntos.length, colorDe(s))
@@ -169,7 +188,7 @@ export default function GraficoEvolucion({
               connectNulls
             />
           ))}
-        </LineChart>
+        </Grafico>
       </ResponsiveContainer>
     </div>
   );

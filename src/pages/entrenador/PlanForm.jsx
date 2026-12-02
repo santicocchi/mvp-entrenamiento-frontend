@@ -149,6 +149,7 @@ function HistorialEjercicio({ deportistaId, ejercicioId }) {
       datos={datos}
       series={[{ clave: 'pesoMaximo', nombre: 'Peso máximo', color: '#12607a' }]}
       alto={200}
+      area
     />
   );
 }
