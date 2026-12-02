@@ -45,22 +45,22 @@ export default function Deportistas() {
       {deportistas?.length === 0 && <Vacio>Todavía no tenés deportistas. Vinculá uno con su email.</Vacio>}
       {deportistas?.length > 0 && (
         <div className="tabla-contenedor">
-          <table className="tabla">
+          <table className="tabla tabla-tarjetas">
             <thead>
               <tr><th>Nombre</th><th>Email</th><th>Plan vigente</th><th>Vigencia</th><th></th></tr>
             </thead>
             <tbody>
               {deportistas.map((d) => (
                 <tr key={d.id}>
-                  <td>{d.nombre}</td>
-                  <td>{d.email}</td>
-                  <td>{d.planVigente?.nombre ?? <span className="texto-suave">Sin plan</span>}</td>
-                  <td>
+                  <td className="celda-titulo">{d.nombre}</td>
+                  <td data-etiqueta="Email">{d.email}</td>
+                  <td data-etiqueta="Plan vigente">{d.planVigente?.nombre ?? <span className="texto-suave">Sin plan</span>}</td>
+                  <td data-etiqueta="Vigencia">
                     {d.planVigente
                       ? `${formatearFecha(d.planVigente.desde)} al ${formatearFecha(d.planVigente.hasta)}`
                       : '—'}
                   </td>
-                  <td><Link to={`/entrenador/deportistas/${d.id}`}>Ver asistencia</Link></td>
+                  <td className="celda-accion"><Link to={`/entrenador/deportistas/${d.id}`}>Ver asistencia</Link></td>
                 </tr>
               ))}
             </tbody>

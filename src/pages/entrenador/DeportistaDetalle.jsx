@@ -53,14 +53,14 @@ export default function DeportistaDetalle() {
       )}
       {asistencia.datos?.length > 0 && (
         <div className="tabla-contenedor">
-          <table className="tabla">
+          <table className="tabla tabla-tarjetas">
             <thead><tr><th>Fecha</th><th>Rutina</th><th>Cumplimiento</th></tr></thead>
             <tbody>
               {asistencia.datos.map((a) => (
                 <tr key={`${a.fecha}-${a.rutina}`}>
-                  <td>{formatearFecha(a.fecha)}</td>
-                  <td>{a.rutina}</td>
-                  <td><Cumplimiento valor={a.cumplimiento} /></td>
+                  <td className="celda-titulo">{formatearFecha(a.fecha)}</td>
+                  <td data-etiqueta="Rutina">{a.rutina}</td>
+                  <td data-etiqueta="Cumplimiento"><Cumplimiento valor={a.cumplimiento} /></td>
                 </tr>
               ))}
             </tbody>

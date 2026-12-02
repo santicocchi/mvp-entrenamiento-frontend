@@ -569,6 +569,138 @@ button.calendario-dia { cursor: pointer; font-weight: 600; }
   .inicio-roles { grid-template-columns: 1fr 1fr; gap: 3rem; }
 }
 
+/* ==========================================================================
+   Mobile-first. Lo de acá sin media query es para el celular; los cortes son
+   los de Tailwind: md = 768px (tablet) y lg = 1024px (desktop).
+   ========================================================================== */
+:root { --alto-menu-inferior: 3.6rem; }
+
+/* --- Navegación: barra inferior fija en el celular, header en md+ --- */
+.barra-interior { flex-wrap: nowrap; justify-content: space-between; gap: 0.75rem; }
+.usuario { min-width: 0; }
+.usuario > span { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; order: 0; width: auto;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0;
+  background: var(--superficie); border-top: 1px solid var(--borde);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.menu-item {
+  position: relative; display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: var(--alto-menu-inferior); padding: 0 0.25rem; border-radius: 0; font-size: 0.9rem; font-weight: 600;
+}
+.menu-item.active { background: transparent; color: var(--primario); }
+.menu-item.active::before {
+  content: ''; position: absolute; top: -1px; left: 22%; right: 22%; height: 3px;
+  background: var(--primario); border-radius: 0 0 3px 3px;
+}
+.contenido { padding-bottom: calc(var(--alto-menu-inferior) + 2rem + env(safe-area-inset-bottom)); }
+/* La barra de "Guardar plan" queda arriba del menú inferior */
+.barra-guardar { bottom: calc(var(--alto-menu-inferior) + env(safe-area-inset-bottom)); }
+
+/* --- Tamaños táctiles: nada que se toque mide menos de 44px --- */
+.boton, .boton-secundario { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.campo input, .campo select, .campo textarea { min-height: 44px; font-size: 1rem; }
+.filtro, .segmentado button { min-height: 40px; }
+.series-hoy .boton-texto, .aviso-record .boton-texto { min-height: 44px; padding: 0 0.5rem; }
+
+/* --- Formularios en fila: en el celular cada campo crece y el botón ocupa todo el ancho --- */
+.fila-formulario > .campo { flex: 1 1 9rem; }
+.fila-formulario > .boton { flex: 1 1 100%; }
+
+/* --- Registrar serie (lo más usado en el gimnasio) --- */
+.form-serie, .form-correccion { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+.campos-serie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; width: 100%; }
+.campos-serie .campo { min-width: 0; }
+.campos-serie input, .campos-serie input:focus {
+  width: 100%; min-height: 3.25rem; font-size: 1.35rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
+}
+.form-serie > .boton { width: 100%; min-height: 3.25rem; font-size: 1.1rem; }
+.form-correccion > .numero-serie { align-self: flex-start; }
+.form-correccion .grupo-botones .boton { flex: 1; }
+.series-hoy > li { flex-wrap: wrap; min-height: 44px; }
+.series-hoy > li > .boton-texto { margin-left: auto; }
+.ejercicio { padding: 0.9rem 1rem; }
+.ejercicio .encabezado { align-items: flex-start; }
+.aviso-record { flex-wrap: wrap; }
+
+/* --- Tablas: en el celular cada fila es una tarjeta --- */
+.tabla-contenedor:has(.tabla-tarjetas) { background: none; overflow: visible; }
+.tabla-tarjetas thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tabla-tarjetas, .tabla-tarjetas tbody, .tabla-tarjetas tr, .tabla-tarjetas td { display: block; }
+.tabla-tarjetas tr {
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+  padding: 0.7rem 0.9rem; margin-bottom: 0.6rem;
+}
+.tabla-tarjetas td {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.3rem 0; border: none; text-align: right; overflow-wrap: anywhere;
+}
+.tabla-tarjetas td[data-etiqueta]::before { content: attr(data-etiqueta); color: var(--suave); font-weight: 600; text-align: left; flex-shrink: 0; }
+.tabla-tarjetas td.celda-titulo { font-family: var(--titulos); font-size: 1.3rem; font-weight: 800; text-align: left; padding-bottom: 0.4rem; }
+.tabla-tarjetas td.celda-accion { justify-content: flex-start; padding-top: 0.5rem; }
+.tabla-tarjetas td.celda-accion a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+
+/* --- Gráficos: el tooltip no pasa del ancho del gráfico --- */
+.grafico { padding-left: 0.25rem; padding-right: 0.25rem; }
+.grafico-tooltip { max-width: min(16rem, 70vw); white-space: normal; }
+.progreso-controles { flex-direction: column; align-items: stretch; }
+.segmentado { display: flex; }
+.segmentado button { flex: 1; }
+
+/* --- Varios que en el celular desbordaban o quedaban apretados --- */
+.encabezado > * { min-width: 0; }
+.dato { min-width: 0; }
+.resumen-progreso .dato { flex: 1 1 100%; }
+
+/* ---------------------------- md: tablet (768px) ---------------------------- */
+@media (min-width: 768px) {
+  .menu {
+    position: static; z-index: auto; display: flex; flex: 1; flex-wrap: wrap; gap: 0.25rem;
+    background: none; border: none; padding: 0;
+  }
+  .menu-item { display: inline-block; min-height: 0; padding: 0.35rem 0.75rem; border-radius: var(--radio); font-size: 1rem; font-weight: 500; }
+  .menu-item.active { background: var(--primario); color: var(--sobre-primario); }
+  .menu-item.active::before { content: none; }
+  .usuario > span { max-width: none; }
+  .contenido { padding-bottom: 3rem; }
+  .barra-guardar { bottom: 0; }
+
+  .fila-formulario > .boton { flex: 0 0 auto; }
+
+  .form-serie { flex-direction: row; align-items: flex-end; flex-wrap: wrap; }
+  .form-correccion { flex-direction: row; align-items: flex-end; flex-wrap: wrap; }
+  .campos-serie { display: flex; width: auto; }
+  .campos-serie input, .campos-serie input:focus { width: 6rem; min-height: 44px; font-size: 1.2rem; }
+  .form-serie > .boton { width: auto; min-height: 44px; font-size: 1rem; }
+  .form-correccion .grupo-botones .boton { flex: 0 0 auto; }
+  .ejercicio { padding: 1rem 1.25rem; }
+
+  .tabla-contenedor:has(.tabla-tarjetas) { background: var(--superficie); overflow-x: auto; }
+  .tabla-tarjetas { display: table; }
+  .tabla-tarjetas thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; display: table-header-group; }
+  .tabla-tarjetas tbody { display: table-row-group; }
+  .tabla-tarjetas tr { display: table-row; background: none; border: none; border-radius: 0; padding: 0; margin: 0; }
+  .tabla-tarjetas td {
+    display: table-cell; padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--borde);
+  }
+  .tabla-tarjetas td[data-etiqueta]::before { content: none; }
+  .tabla-tarjetas td.celda-titulo { font-family: var(--texto); font-size: 1rem; font-weight: 400; padding-bottom: 0.6rem; }
+  .tabla-tarjetas td.celda-accion { padding-top: 0.6rem; }
+  .tabla-tarjetas td.celda-accion a { min-height: 0; }
+
+  .grafico { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .progreso-controles { flex-direction: row; align-items: center; }
+  .segmentado { display: inline-flex; }
+  .segmentado button { flex: 0 0 auto; }
+  .resumen-progreso .dato { flex: 0 1 auto; min-width: 220px; }
+}
+
+/* ---------------------------- lg: desktop (1024px) ---------------------------- */
+@media (min-width: 1024px) {
+  .contenido { padding-top: 2rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

@@ -97,7 +97,7 @@ function DetalleProgreso({ ejercicioId }) {
 
       <h2>Detalle por sesión</h2>
       <div className="tabla-contenedor">
-        <table className="tabla">
+        <table className="tabla tabla-tarjetas">
           <thead>
             <tr>
               <th>Fecha</th>
@@ -108,9 +108,9 @@ function DetalleProgreso({ ejercicioId }) {
           <tbody>
             {porFechaReciente.map((delDia) => (
               <tr key={delDia.fecha}>
-                <td>{formatearFecha(delDia.fecha)}</td>
-                <td>{delDia.mejorSerie.peso} kg × {delDia.mejorSerie.repeticiones}</td>
-                <td>{delDia.volumen} kg</td>
+                <td className="celda-titulo">{formatearFecha(delDia.fecha)}</td>
+                <td data-etiqueta="Mejor serie">{delDia.mejorSerie.peso} kg × {delDia.mejorSerie.repeticiones}</td>
+                <td data-etiqueta="Volumen">{delDia.volumen} kg</td>
               </tr>
             ))}
           </tbody>
