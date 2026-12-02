@@ -6,10 +6,8 @@ import { progresoService } from '../../services/progreso.service';
 vi.mock('../../services/progreso.service', () => ({
   progresoService: { ejerciciosConProgreso: vi.fn(), obtener: vi.fn(), resumen: vi.fn() },
 }));
-// Recharts no dibuja en jsdom: se reemplaza el gráfico por una marca con las claves que grafica
-vi.mock('../../components/GraficoEvolucion', () => ({
-  default: ({ series }) => <div data-testid="grafico">{series.map((s) => s.clave).join(',')}</div>,
-}));
+// El gráfico de progreso es el real: en jsdom no hay ResizeObserver, así que no dibuja el área,
+// pero sí muestra el selector de métrica y de período.
 
 // Datos del Paso 10 (E8): Sentadilla 60 × 8 el 14/10 y 65 × 8 el 21/10
 const PROGRESO_SENTADILLA = {
@@ -49,7 +47,7 @@ describe('Pantalla Progreso (US-19)', () => {
       expect(entrenamientos).toHaveTextContent('3');
       expect(entrenamientos).toHaveTextContent('1 serie');
 
-      expect(screen.getByRole('heading', { name: 'Esta semana' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Resumen semanal' })).toBeInTheDocument();
       expect(screen.getByText('Del 19/10 al 25/10')).toBeInTheDocument();
     });
 
@@ -76,11 +74,17 @@ describe('Pantalla Progreso (US-19)', () => {
       expect(progresoService.obtener).toHaveBeenLastCalledWith('2');
     });
 
-    it('muestra dos gráficos: peso máximo y 1RM estimado de cada sesión', async () => {
+    it('muestra un solo gráfico donde se elige la métrica: peso máximo, 1RM estimado o volumen', async () => {
       render(<Progreso />);
       await elegirEjercicio('1');
-      const graficos = await screen.findAllByTestId('grafico');
-      expect(graficos.map((g) => g.textContent)).toEqual(['pesoMaximo', 'rmEstimado']);
+      const metricas = await screen.findByRole('group', { name: 'Métrica del gráfico' });
+      const botones = within(metricas).getAllByRole('button');
+      expect(botones.map((b) => b.textContent)).toEqual(['Peso máximo', '1RM estimado', 'Volumen']);
+      expect(within(metricas).getByRole('button', { name: 'Peso máximo' })).toHaveAttribute('aria-pressed', 'true');
+
+      await userEvent.click(within(metricas).getByRole('button', { name: '1RM estimado' }));
+      expect(within(metricas).getByRole('button', { name: '1RM estimado' })).toHaveAttribute('aria-pressed', 'true');
+      expect(within(metricas).getByRole('button', { name: 'Peso máximo' })).toHaveAttribute('aria-pressed', 'false');
     });
 
     it('muestra el récord separado del 1RM y aclara que el 1RM es una estimación (E8)', async () => {

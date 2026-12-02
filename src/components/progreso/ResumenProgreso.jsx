@@ -10,7 +10,7 @@ const numero = (valor) => valor.toLocaleString('es-AR', { maximumFractionDigits:
 export default function ResumenProgreso({ resumen }) {
   return (
     <section aria-label="Resumen de la semana">
-      <h2>Esta semana</h2>
+      <h2>Resumen semanal</h2>
       <p className="texto-suave">
         Del {formatearFechaCorta(resumen.desde)} al {formatearFechaCorta(resumen.hasta)}
       </p>
