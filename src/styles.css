@@ -33,7 +33,7 @@
   --sobre-primario: var(--carbon);
   --record: var(--coral);
   --record-fondo: #2a1813;
-  --error: #ff8a9b;
+  --error: #ff6b6b;
   --error-fondo: #2b151a;
   --ok: var(--lima);
   --ok-fondo: #1d240f;
@@ -382,17 +382,26 @@ h2 { font-size: 1.6rem; }
 .etiqueta-sub.etiqueta-brazo { color: #d5c2f2; }
 .etiqueta-sub.etiqueta-core { color: #a8e0dc; }
 
-/* Mensaje de confirmación ("Serie registrada.", "Medición guardada."…): barra con borde lima,
-   tilde dibujado con CSS y una entrada corta que se repite en cada confirmación */
-.alerta-ok {
-  display: flex; align-items: center; gap: 0.65rem; padding: 0.65rem 0.9rem;
+/* Mensajes de confirmación ("Serie registrada.") y de error (el texto del back, tal cual):
+   barra del ancho del texto, con borde de color, ícono dibujado con CSS y una entrada corta
+   que se repite cada vez que aparece */
+.alerta-ok, .alerta-error {
+  display: flex; align-items: center; gap: 0.65rem; width: fit-content; max-width: 100%; padding: 0.65rem 0.9rem;
   color: var(--tinta); font-weight: 600;
-  border: 1px solid rgb(198 244 50 / 22%); border-left: 3px solid var(--ok);
   animation: aparecer-ok 0.25s ease-out;
 }
+.alerta-ok { border: 1px solid rgb(198 244 50 / 22%); border-left: 3px solid var(--ok); }
+.alerta-error { border: 1px solid rgb(255 107 107 / 28%); border-left: 3px solid var(--error); }
 .alerta-ok::before {
   content: ''; flex-shrink: 0; width: 0.35rem; height: 0.7rem; margin: 0 0.2rem 0.15rem 0.15rem;
   border: solid var(--ok); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+/* Cruz del error: dos trazos cruzados */
+.alerta-error::before {
+  content: ''; flex-shrink: 0; width: 0.7rem; height: 0.7rem;
+  background:
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--error) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(-45deg, transparent calc(50% - 1px), var(--error) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
 }
 @keyframes aparecer-ok {
   from { opacity: 0; transform: translateY(-4px); }
